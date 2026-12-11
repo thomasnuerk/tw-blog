@@ -4,6 +4,9 @@ const today = new Date();
 
 <footer>
 	&copy; {today.getFullYear()} Thomas Nürk. All rights reserved.
+	<p class="more">
+		Außerdem von mir: <a href="https://turakos.de">turakos.de</a> – Ersatzteile für Rasenmäher &amp; Gartengeräte
+	</p>
 	<div class="social-links">
 		<a href="https://github.com/derech1e" target="_blank">
 			<span class="sr-only">Go to Astro's GitHub repo</span>
@@ -22,6 +25,17 @@ const today = new Date();
 		background: linear-gradient(var(--gray-gradient)) no-repeat;
 		color: rgb(var(--gray));
 		text-align: center;
+	}
+	.more {
+		margin: 0.5em 0 0;
+		font-size: 0.85em;
+	}
+	.more a {
+		color: inherit;
+		text-underline-offset: 3px;
+	}
+	.more a:hover {
+		color: rgb(var(--gray-dark));
 	}
 	.social-links {
 		display: flex;
