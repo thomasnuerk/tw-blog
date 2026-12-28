@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { type FancyboxOptions, Fancybox } from "@fancyapps/ui/dist/fancybox/";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
+import { previewImageProps } from "../utils/optimizedImage";
 
 interface GridImageData {
     src: string;
@@ -87,7 +88,10 @@ export default function FancyboxGridGallery({
                         }}
                     >
                         <img
-                            src={image.thumb}
+                            {...previewImageProps(
+                                image.thumb,
+                                `(max-width: 768px) 50vw, ${Math.round((100 * (image.colSpan ?? 1)) / cols)}vw`,
+                            )}
                             alt={image.alt}
                             style={{
                                 width: "100%",

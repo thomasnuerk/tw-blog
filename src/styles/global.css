@@ -261,17 +261,6 @@
 	transform: scale(1.2);
 }
 
-/* Swiper 3D Effect Customization */
-.advanced-swiper .swiper-slide-shadow-left,
-.advanced-swiper .swiper-slide-shadow-right {
-	background: linear-gradient(
-			to right,
-			rgba(0, 0, 0, 0.3),
-			transparent,
-			rgba(0, 0, 0, 0.3)
-	);
-}
-
 /* Responsive Design */
 @media (max-width: 768px) {
 	.advanced-swiper {
