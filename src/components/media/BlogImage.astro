@@ -1,0 +1,23 @@
+---
+/**
+ * Drop-in replacement for Astro's <Image> in blog posts.
+ *
+ * Reads the real aspect ratio of remote images at build time, so the browser
+ * can reserve the space before the image has loaded.
+ */
+import { Image, inferRemoteSize } from "astro:assets";
+
+const props = Astro.props as any;
+const size: { height?: number } = {};
+
+if (typeof props.src === "string" && props.src.startsWith("https://") && props.width) {
+    try {
+        const original = await inferRemoteSize(props.src);
+        size.height = Math.round((Number(props.width) * original.height) / original.width);
+    } catch (error) {
+        console.warn(`[BlogImage] No size for ${props.src}, it will shift the layout:`, error);
+    }
+}
+---
+
+<Image {...props} {...size} data-skeleton="" />
