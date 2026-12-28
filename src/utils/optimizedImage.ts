@@ -23,6 +23,7 @@ export function previewImageProps(src: string, sizes: string) {
         // fetching as soon as `src` is set.
         loading: "lazy" as const,
         decoding: "async" as const,
+        "data-skeleton": "",
         ...(optimizable && {
             sizes,
             srcSet: WIDTHS.map((width) => `${vercelUrl(src, width)} ${width}w`).join(", "),
