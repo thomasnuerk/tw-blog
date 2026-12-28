@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { type FancyboxOptions, Fancybox } from "@fancyapps/ui/dist/fancybox/";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
+import { previewImageProps } from "../utils/optimizedImage";
 
 interface ImageData {
     src: string;
@@ -44,7 +45,10 @@ export default function FancyboxGallery({
                         href={image.src}
                         className="gallery-item"
                     >
-                        <img src={image.src} alt={image.alt} />
+                        <img
+                            {...previewImageProps(image.thumb ?? image.src, "(max-width: 480px) 100vw, 350px")}
+                            alt={image.alt}
+                        />
                     </a>
                 ))}
             </div>

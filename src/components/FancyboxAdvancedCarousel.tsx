@@ -4,6 +4,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectCoverflow, Pagination, Navigation } from "swiper/modules";
 import { type FancyboxOptions, Fancybox } from "@fancyapps/ui/dist/fancybox/";
 import "@fancyapps/ui/dist/fancybox/fancybox.css";
+import { previewImageProps } from "../utils/optimizedImage";
 
 import "swiper/css";
 import "swiper/css/effect-coverflow";
@@ -26,7 +27,10 @@ interface FancyboxAdvancedCarouselProps {
     className?: string;
 }
 
-function useFancybox(options: Partial<FancyboxOptions> = {}) {
+// Stable reference: a new object per render would re-bind Fancybox every time.
+const DEFAULT_OPTIONS: Partial<FancyboxOptions> = {};
+
+function useFancybox(options: Partial<FancyboxOptions> = DEFAULT_OPTIONS) {
     const [root, setRoot] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
@@ -44,13 +48,29 @@ export default function FancyboxAdvancedCarousel({
                                                      autoplayDelay = 10000,
                                                      galleryName = "advanced-carousel",
                                                      height = "400px",
-                                                     options = {},
+                                                     options = DEFAULT_OPTIONS,
                                                      className = "",
                                                  }: FancyboxAdvancedCarouselProps) {
     const [fancyboxRef] = useFancybox(options);
     const [currentSlide, setCurrentSlide] = useState(0);
-    const [progress, setProgress] = useState(0);
     const swiperRef = useRef<any>(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const progressRef = useRef<HTMLDivElement>(null);
+
+    // Only animate while on screen. Otherwise all carousels of a page advance
+    // at the same moment and their 3D layers exceed Safari's memory limit.
+    useEffect(() => {
+        const wrapper = wrapperRef.current;
+        if (!wrapper) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            const autoplay = swiperRef.current?.autoplay;
+            if (entries[entries.length - 1].isIntersecting) autoplay?.start();
+            else autoplay?.stop();
+        });
+        observer.observe(wrapper);
+        return () => observer.disconnect();
+    }, []);
 
     const handleSlideChange = (swiper: any) => {
         setCurrentSlide(swiper.realIndex); // realIndex avoids loop duplicates
@@ -58,7 +78,7 @@ export default function FancyboxAdvancedCarousel({
 
     return (
         <div ref={fancyboxRef} className={`advanced-carousel-container ${className}`}>
-            <div className="carousel-wrapper" style={{ height }}>
+            <div ref={wrapperRef} className="carousel-wrapper" style={{ height }}>
                 <Swiper
                     onSwiper={(swiper: any) => (swiperRef.current = swiper)}
                     effect="coverflow"
@@ -70,7 +90,7 @@ export default function FancyboxAdvancedCarousel({
                         stretch: 0,
                         depth: 100,
                         modifier: 2.5,
-                        slideShadows: true,
+                        slideShadows: false, // two extra full-size layers per slide
                     }}
                     autoplay={{
                         delay: autoplayDelay,
@@ -80,7 +100,10 @@ export default function FancyboxAdvancedCarousel({
                     modules={[EffectCoverflow, Autoplay, Pagination, Navigation]}
                     onSlideChange={handleSlideChange}
                     onAutoplayTimeLeft={(_, time, progress) => {
-                        setProgress(progress * 100); // 🔑 native Swiper progress
+                        // Runs every frame, so bypass React state to avoid re-rendering all slides
+                        if (progressRef.current) {
+                            progressRef.current.style.width = `${progress * 100}%`;
+                        }
                     }}
                     className="advanced-swiper"
                 >
@@ -93,7 +116,7 @@ export default function FancyboxAdvancedCarousel({
                                     className="slide-link"
                                 >
                                     <img
-                                        src={image.thumb}
+                                        {...previewImageProps(image.thumb, "(max-width: 768px) 85vw, 70vw")}
                                         alt={image.alt}
                                         className="slide-image"
                                     />
@@ -141,7 +164,7 @@ export default function FancyboxAdvancedCarousel({
                         aria-label={`Go to slide ${index + 1}`}
                     >
                         {index === currentSlide && (
-                            <div className="progress-fill" style={{ width: `${progress}%` }} />
+                            <div ref={progressRef} className="progress-fill" />
                         )}
                     </button>
                 ))}
